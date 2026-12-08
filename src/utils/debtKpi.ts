@@ -58,6 +58,10 @@ export function calculateDebtKpiAnalysis(
     .filter((item) => !item.isPaid && (item.type === 'debt' || item.type === 'rent'))
     .sort((a, b) => a.dateStr.localeCompare(b.dateStr));
 
+  const unreceivedIncomes = schedules
+    .filter((item) => !item.isPaid && item.type === 'income')
+    .sort((a, b) => a.dateStr.localeCompare(b.dateStr));
+
   const unenteredDays = days
     .filter((d) => d.actualEarnings === null)
     .sort((a, b) => a.dateStr.localeCompare(b.dateStr));
@@ -101,7 +105,12 @@ export function calculateDebtKpiAnalysis(
       return sum + (isHighBike ? highBikeRate : lowBikeRate);
     }, 0);
 
-    const totalNeededByDate = cumDebtAmount + cumBikeAmount;
+    // Subtract expected guaranteed incomes arriving on or before this due date
+    const cumIncomeByDate = unreceivedIncomes
+      .filter((inc) => inc.dateStr <= dateStr)
+      .reduce((sum, inc) => sum + inc.amount, 0);
+
+    const totalNeededByDate = Math.max(0, cumDebtAmount + cumBikeAmount - cumIncomeByDate);
     const shortfall = Math.max(0, totalNeededByDate - currentWalletBalance);
     const surplus = Math.max(0, currentWalletBalance - totalNeededByDate);
 

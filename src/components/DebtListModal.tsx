@@ -10,7 +10,8 @@ import {
   Trash2,
   Info,
   RotateCcw,
-  Bike
+  Bike,
+  Gift
 } from 'lucide-react';
 import { INITIAL_DEBT_CHECKLIST } from '../data/calendarData';
 
@@ -37,16 +38,19 @@ export const DebtListModal: React.FC<DebtListModalProps> = ({
   const [newName, setNewName] = useState('');
   const [newAmount, setNewAmount] = useState('');
   const [newDate, setNewDate] = useState('2026-12-15');
-  const [newType, setNewType] = useState<'debt' | 'rent'>('debt');
+  const [newType, setNewType] = useState<'debt' | 'rent' | 'income'>('debt');
 
   if (!isOpen) return null;
 
   const sorted = [...checklist].sort((a, b) => a.dateStr.localeCompare(b.dateStr));
-  const unpaidItems = sorted.filter((it) => !it.isPaid);
-  const paidItems = sorted.filter((it) => it.isPaid);
+  const outflowItems = sorted.filter((it) => it.type === 'debt' || it.type === 'rent');
+  const unpaidItems = outflowItems.filter((it) => !it.isPaid);
+  const paidItems = outflowItems.filter((it) => it.isPaid);
+  const unreceivedIncomes = sorted.filter((it) => it.type === 'income' && !it.isPaid);
 
-  const totalAll = sorted.reduce((sum, it) => sum + it.amount, 0);
+  const totalAll = outflowItems.reduce((sum, it) => sum + it.amount, 0);
   const totalUnpaidChecklist = unpaidItems.reduce((sum, it) => sum + it.amount, 0);
+  const totalUnreceivedIncome = unreceivedIncomes.reduce((sum, it) => sum + it.amount, 0);
   const totalUnpaidWithBike = totalUnpaidChecklist + remainingBikeTotal;
   const totalPaid = paidItems.reduce((sum, it) => sum + it.amount, 0);
   const progressPct = totalAll > 0 ? Math.round((totalPaid / totalAll) * 100) : 100;
@@ -169,6 +173,19 @@ export const DebtListModal: React.FC<DebtListModalProps> = ({
             </span>
           </div>
 
+          {/* Expected Incoming Support Row */}
+          {totalUnreceivedIncome > 0 && (
+            <div className="flex items-center justify-between text-[11px]">
+              <div className="flex items-center gap-1.5 text-emerald-300 font-semibold">
+                <Gift className="w-3.5 h-3.5 text-emerald-400 shrink-0" strokeWidth={1.5} />
+                <span>Thu sắp nhận ({unreceivedIncomes.length} khoản — trừ vào KPI):</span>
+              </div>
+              <span className="font-black text-emerald-400">
+                -{totalUnreceivedIncome.toLocaleString('vi-VN')} đ
+              </span>
+            </div>
+          )}
+
           <div className="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
             <div
               className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300"
@@ -189,7 +206,7 @@ export const DebtListModal: React.FC<DebtListModalProps> = ({
         <div className="overflow-y-auto mt-3 space-y-4 pr-1 flex-1">
           {Object.entries(grouped).map(([monthKey, items]) => {
             const monthUnpaid = items
-              .filter((i) => !i.isPaid)
+              .filter((i) => !i.isPaid && i.type !== 'income')
               .reduce((s, i) => s + i.amount, 0);
 
             return (
@@ -199,18 +216,21 @@ export const DebtListModal: React.FC<DebtListModalProps> = ({
                     {monthLabels[monthKey] || monthKey}
                   </span>
                   <span className="text-[11px] text-zinc-400">
-                    Còn: <b className="text-rose-300">{monthUnpaid.toLocaleString('vi-VN')} đ</b>
+                    Còn trả: <b className="text-rose-300">{monthUnpaid.toLocaleString('vi-VN')} đ</b>
                   </span>
                 </div>
 
                 {items.map((item) => {
                   const isRent = item.type === 'rent';
+                  const isIncome = item.type === 'income';
                   return (
                     <div
                       key={item.id}
                       className={`flex items-center justify-between gap-2 p-2.5 rounded-xl border transition ${
                         item.isPaid
                           ? 'bg-emerald-950/20 border-emerald-500/25 opacity-70'
+                          : isIncome
+                          ? 'bg-emerald-950/25 border-emerald-500/35 hover:border-emerald-400/50'
                           : 'bg-zinc-950 border-zinc-800 hover:border-zinc-700'
                       }`}
                     >
@@ -234,6 +254,9 @@ export const DebtListModal: React.FC<DebtListModalProps> = ({
                             {isRent && (
                               <Home className="w-3 h-3 text-purple-400 shrink-0" strokeWidth={1.5} />
                             )}
+                            {isIncome && (
+                              <Gift className="w-3 h-3 text-emerald-400 shrink-0" strokeWidth={1.5} />
+                            )}
                             <span
                               className={`text-xs font-bold truncate ${
                                 item.isPaid ? 'line-through text-zinc-400' : 'text-zinc-100'
@@ -255,11 +278,14 @@ export const DebtListModal: React.FC<DebtListModalProps> = ({
                           className={`text-xs font-black ${
                             item.isPaid
                               ? 'text-emerald-400 line-through'
+                              : isIncome
+                              ? 'text-emerald-400'
                               : isRent
                               ? 'text-purple-300'
                               : 'text-rose-400'
                           }`}
                         >
+                          {isIncome ? '+' : ''}
                           {item.amount.toLocaleString('vi-VN')} đ
                         </span>
                         <button
@@ -310,11 +336,12 @@ export const DebtListModal: React.FC<DebtListModalProps> = ({
                 />
                 <select
                   value={newType}
-                  onChange={(e) => setNewType(e.target.value as 'debt' | 'rent')}
+                  onChange={(e) => setNewType(e.target.value as 'debt' | 'rent' | 'income')}
                   className="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-zinc-200"
                 >
                   <option value="debt">Khoản nợ</option>
                   <option value="rent">Tiền nhà</option>
+                  <option value="income">Thu sắp nhận (+)</option>
                 </select>
               </div>
               <div className="flex items-center gap-2">

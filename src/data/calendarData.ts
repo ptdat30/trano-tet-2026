@@ -47,30 +47,34 @@ export const INITIAL_FIXED_SCHEDULES: FixedScheduleItem[] = [
   { id: 'debt-14', dateStr: '2027-02-05', type: 'debt', name: 'Tất toán MoMo', amount: 2008000, description: 'Tất toán dứt điểm ví trả sau MoMo' },
 ];
 
-// Full verified checklist of upcoming debts (14 items = 13.239tr) + upcoming rents (2 items = 3.2tr)
-// Total initial unpaid obligations = 16.439.000 đ
+// Full 100% payoff checklist: all debts + 2 upcoming rents (10/12, 10/01) + Mom's 4M support (25/12, 25/01)
 export const INITIAL_DEBT_CHECKLIST: FixedScheduleItem[] = [
   // Tháng 12/2026
-  { id: 'debt-1', dateStr: '2026-12-04', type: 'debt', name: 'Kredivo kỳ 1/3', amount: 560000, description: 'Kỳ tháng 12', isPaid: false },
-  { id: 'debt-2', dateStr: '2026-12-07', type: 'debt', name: 'Vay nhanh MoMo kỳ 1', amount: 1158000, description: 'Kỳ tháng 12', isPaid: false },
-  { id: 'debt-3', dateStr: '2026-12-10', type: 'debt', name: 'Home Credit kỳ 1', amount: 947000, description: 'Kỳ tháng 12', isPaid: false },
+  { id: 'debt-1', dateStr: '2026-12-04', type: 'debt', name: 'Kredivo kỳ 1/3', amount: 560000, description: 'Kỳ tháng 12', isPaid: true },
+  { id: 'debt-2', dateStr: '2026-12-07', type: 'debt', name: 'Vay nhanh MoMo kỳ 1', amount: 1158000, description: 'Kỳ tháng 12', isPaid: true },
+  { id: 'debt-3', dateStr: '2026-12-10', type: 'debt', name: 'Home Credit kỳ 1', amount: 947000, description: 'Kỳ tháng 12', isPaid: true },
   { id: 'rent-2', dateStr: '2026-12-10', type: 'rent', name: 'Tiền nhà tháng 12', amount: 1600000, description: 'Đóng ngày 10 hằng tháng', isPaid: false },
   { id: 'debt-4', dateStr: '2026-12-13', type: 'debt', name: 'Vay nhanh Zalo kỳ 1', amount: 575000, description: 'Kỳ tháng 12', isPaid: false },
-  { id: 'debt-5', dateStr: '2026-12-22', type: 'debt', name: 'Vay nhanh Be kỳ 1/12', amount: 1140000, description: 'Kỳ tháng 12', isPaid: false },
+  { id: 'debt-5', dateStr: '2026-12-22', type: 'debt', name: 'Vay nhanh Be kỳ 1/12', amount: 1140000, description: 'Kỳ 1/12 Be', isPaid: false },
+  { id: 'inc-3', dateStr: '2026-12-25', type: 'income', name: 'Mẹ cho tháng 12', amount: 4000000, description: 'Mẹ hỗ trợ 4tr ngày 25/12', isPaid: false },
 
   // Tháng 01/2027
   { id: 'debt-6', dateStr: '2027-01-04', type: 'debt', name: 'Kredivo kỳ 2/3', amount: 560000, description: 'Kỳ tháng 1', isPaid: false },
-  { id: 'debt-7', dateStr: '2027-01-05', type: 'debt', name: 'Ví trả sau MoMo kỳ 1', amount: 968000, description: 'Kỳ tháng 1', isPaid: false },
-  { id: 'debt-8', dateStr: '2027-01-07', type: 'debt', name: 'Vay nhanh MoMo kỳ 2', amount: 1158000, description: 'Kỳ tháng 1', isPaid: false },
-  { id: 'debt-9', dateStr: '2027-01-10', type: 'debt', name: 'Home Credit kỳ 2', amount: 947000, description: 'Kỳ tháng 1', isPaid: false },
+  { id: 'debt-7', dateStr: '2027-01-05', type: 'debt', name: 'Ví trả sau MoMo kỳ 1', amount: 968000, description: 'Trích trong tổng 7.4tr Ví trả sau', isPaid: false },
+  { id: 'debt-8', dateStr: '2027-01-07', type: 'debt', name: 'Vay nhanh MoMo kỳ 2', amount: 1158000, description: 'Trích trong tổng 9.533tr MoMo', isPaid: false },
+  { id: 'debt-9', dateStr: '2027-01-10', type: 'debt', name: 'Home Credit kỳ 2', amount: 947000, description: 'Trích trong tổng 11.364tr Home', isPaid: false },
   { id: 'rent-3', dateStr: '2027-01-10', type: 'rent', name: 'Tiền nhà tháng 1', amount: 1600000, description: 'Đóng ngày 10 hằng tháng', isPaid: false },
   { id: 'debt-10', dateStr: '2027-01-13', type: 'debt', name: 'Vay nhanh Zalo kỳ 2', amount: 575000, description: 'Kỳ tháng 1', isPaid: false },
-  { id: 'debt-11', dateStr: '2027-01-22', type: 'debt', name: 'Vay nhanh Be kỳ 2/12', amount: 1140000, description: 'Kỳ tháng 1', isPaid: false },
+  { id: 'debt-11', dateStr: '2027-01-22', type: 'debt', name: 'Vay nhanh Be kỳ 2/12', amount: 1140000, description: 'Kỳ 2/12 Be', isPaid: false },
+  { id: 'inc-4', dateStr: '2027-01-25', type: 'income', name: 'Mẹ cho tháng 1', amount: 4000000, description: 'Mẹ hỗ trợ 4tr ngày 25/01', isPaid: false },
 
-  // Tháng 02/2027 (Tất toán trước Tết)
+  // Tháng 02/2027 (Tất toán sạch 100% nợ trước Tết)
   { id: 'debt-12', dateStr: '2027-02-01', type: 'debt', name: 'Tất toán Zalo', amount: 942000, description: 'Xóa sổ hoàn toàn Zalo', isPaid: false },
   { id: 'debt-13', dateStr: '2027-02-04', type: 'debt', name: 'Tất toán Kredivo cuối', amount: 561000, description: 'Xóa sổ hoàn toàn Kredivo', isPaid: false },
-  { id: 'debt-14', dateStr: '2027-02-05', type: 'debt', name: 'Tất toán Ví trả sau MoMo', amount: 2008000, description: 'Xóa sổ hoàn toàn Ví trả sau MoMo', isPaid: false },
+  { id: 'debt-14', dateStr: '2027-02-05', type: 'debt', name: 'Tất toán Ví trả sau MoMo', amount: 6432000, description: 'Phần còn lại của tổng 7.400k', isPaid: false },
+  { id: 'debt-15', dateStr: '2027-02-05', type: 'debt', name: 'Tất toán Vay nhanh MoMo', amount: 8375000, description: 'Phần còn lại của tổng 9.533k', isPaid: false },
+  { id: 'debt-16', dateStr: '2027-02-05', type: 'debt', name: 'Tất toán Home Credit', amount: 10417000, description: 'Phần còn lại của tổng 11.364k', isPaid: false },
+  { id: 'debt-17', dateStr: '2027-02-06', type: 'debt', name: 'Tất toán Be (10 kỳ cuối)', amount: 11400000, description: '10 kỳ × 1.140k (tổng 12 kỳ = 13.680k)', isPaid: false },
 ];
 
 export const DEBT_LIST: DebtSummary[] = [

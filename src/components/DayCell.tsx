@@ -65,13 +65,15 @@ export const DayCell: React.FC<DayCellProps> = ({ day, onClick }) => {
               className={`text-[8px] sm:text-[10px] leading-tight px-1 py-0.5 rounded truncate border font-semibold ${
                 item.isPaid
                   ? 'bg-emerald-500/10 text-emerald-400/70 border-emerald-500/20 line-through'
+                  : item.type === 'income'
+                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
                   : item.type === 'rent'
                   ? 'bg-purple-500/15 text-purple-300 border-purple-500/30'
                   : 'bg-rose-500/15 text-rose-300 border-rose-500/30'
               }`}
-              title={`${item.name}: ${item.amount.toLocaleString('vi-VN')} đ${item.isPaid ? ' (Đã trả)' : ''}`}
+              title={`${item.name}: ${item.type === 'income' ? '+' : '-'}${item.amount.toLocaleString('vi-VN')} đ${item.isPaid ? (item.type === 'income' ? ' (Đã nhận)' : ' (Đã trả)') : ''}`}
             >
-              {item.isPaid ? '✓ ' : ''}
+              {item.isPaid ? '✓ ' : item.type === 'income' ? '+' : ''}
               {item.name}
             </div>
           ))}

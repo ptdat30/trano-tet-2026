@@ -45,14 +45,14 @@ const SETTINGS_STORAGE_KEY = 'tra_no_tet_settings_v2';
 const SCHEDULES_STORAGE_KEY = 'tra_no_tet_schedules_v2';
 const LOCAL_UPDATED_AT_KEY = 'tra_no_local_updated_at_v2';
 
-// Normalize debt & rent checklist (keeps only debts & upcoming rents, migrates years, preserves isPaid)
+// Normalize debt, rent & upcoming income checklist (migrates years, preserves isPaid)
 export function normalizeDebtChecklist(items?: FixedScheduleItem[] | null): FixedScheduleItem[] {
   if (!items || !Array.isArray(items) || items.length === 0) {
     return INITIAL_DEBT_CHECKLIST;
   }
 
   const filtered = items
-    .filter((s) => (s.type === 'debt' || s.type === 'rent') && s.id !== 'rent-1')
+    .filter((s) => (s.type === 'debt' || s.type === 'rent' || s.type === 'income') && s.id !== 'rent-1' && s.id !== 'inc-1')
     .map((s) => {
       let dateStr = s.dateStr;
       if (dateStr.startsWith('2025-11-')) {
@@ -333,10 +333,18 @@ export const App: React.FC = () => {
     // 1. Exact current balance from 3 wallets
     const currentWalletBalance = totalLiquidWallets;
 
-    // 2. Unpaid debts & upcoming rents from Checklist + remaining daily bike installments
-    const unpaidItems = schedules.filter((item) => !item.isPaid);
+    // 2. Unpaid debts & upcoming rents from Checklist + remaining daily bike installments - unreceived upcoming incomes
+    const unpaidItems = schedules.filter((item) => !item.isPaid && (item.type === 'debt' || item.type === 'rent'));
     const unpaidChecklistTotal = unpaidItems.reduce((sum, item) => sum + item.amount, 0);
-    const totalAllChecklist = schedules.reduce((sum, item) => sum + item.amount, 0);
+    const totalAllChecklist = schedules
+      .filter((item) => item.type === 'debt' || item.type === 'rent')
+      .reduce((sum, item) => sum + item.amount, 0);
+
+    const unreceivedIncomes = schedules.filter((item) => !item.isPaid && item.type === 'income');
+    const unreceivedIncomesTotal = unreceivedIncomes.reduce((sum, item) => sum + item.amount, 0);
+    const totalAllIncomes = schedules
+      .filter((item) => item.type === 'income')
+      .reduce((sum, item) => sum + item.amount, 0);
 
     // Remaining bike installments across unentered days (127k/day until 11/12, 77k/day from 12/12)
     const highBikeRate = settings.highBikeCost ?? 127000;
@@ -359,10 +367,10 @@ export const App: React.FC = () => {
     }, 0);
 
     const unpaidObligationsTotal = unpaidChecklistTotal + remainingBikeTotal;
-    const totalAllObligations = totalAllChecklist + totalAllBike;
+    const totalAllObligations = totalAllChecklist + totalAllBike - totalAllIncomes;
 
-    // 3. Total target = 15tr Tết savings + all unpaid debts & rents + remaining bike installments
-    const totalGoalWithDebts = settings.targetCash + unpaidObligationsTotal;
+    // 3. Total target = Tết savings + all unpaid debts/rents + remaining bike - unreceived Mom/support incomes
+    const totalGoalWithDebts = Math.max(0, settings.targetCash + unpaidObligationsTotal - unreceivedIncomesTotal);
     const remainingToTarget = Math.max(0, totalGoalWithDebts - currentWalletBalance);
 
     // 4. Daily net income (Thực thu) needed across remaining unentered days
